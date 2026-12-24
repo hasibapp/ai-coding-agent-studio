@@ -1,0 +1,6 @@
+{
+  "name": "ForgeAgent",
+  "description": "Autonomous AI coding agent with custom API support, real tool execution, code editor, diff viewer, restricted terminal, and Keystore-encrypted credentials.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

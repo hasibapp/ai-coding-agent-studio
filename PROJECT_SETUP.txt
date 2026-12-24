@@ -1,0 +1,39 @@
+FORGEAGENT — PROJECT SETUP & ARCHITECTURE GUIDE
+================================================
+
+1. ARCHITECTURE
+- Pattern: MVVM + modular Core / Data / UI layers.
+- UI Framework: Jetpack Compose + Material Design 3 (adaptive NavigationBar / NavigationRail).
+- State Management: ViewModel + StateFlow + collectAsStateWithLifecycle.
+- Persistence: Room (projects, chat sessions/messages, API profiles, agent runs, tool logs, permissions, audit logs, file backups, terminal history) + DataStore Preferences.
+- DI: Lightweight constructor-injection AppContainer.
+
+2. REQUIRED CONFIGURATION
+- No hardcoded API keys are shipped in this project.
+- Open the app -> Settings -> API Settings -> Add Profile.
+- Supported providers:
+  * OpenAI-Compatible (e.g. https://api.openai.com/v1, OpenRouter, Groq, local Ollama)
+  * Google Gemini REST API (https://generativelanguage.googleapis.com/v1beta)
+  * Custom Adapter (OpenAI-compatible protocol + custom headers JSON)
+- Enter your API key and tap "Test Connection" to verify reachability and model listing.
+
+3. SECURITY CONFIGURATION
+- API keys are encrypted locally using AES-256-GCM keys inside Android Keystore.
+- Cloud backup and device transfer exclude database, shared preferences, and DataStore files.
+- Usescleartext traffic is disabled by default; base URLs must use https:// (or localhost).
+- All file paths are canonicalized and confined to the active project root (PathValidator).
+- ZIP imports guard against zip-slip traversal and enforce entry/size limits.
+- Untrusted file contents sent to the LLM are wrapped in <untrusted_file_data> boundaries.
+- Secrets matching common key patterns are redacted from tool and error logs.
+- Shell commands execute only via an explicit allowlist and require permission approval.
+
+4. BUILD INSTRUCTIONS
+- Open in Android Studio or build from CLI:
+  ./gradlew assembleDebug
+  ./gradlew :app:testDebugUnitTest
+
+5. KNOWN ANDROID LIMITATIONS
+- Android does not provide a full Linux development toolchain (gcc/gradle/node/root shell) inside a standard sandboxed app.
+- The integrated Terminal runs allowlisted workspace inspection/file commands strictly inside your isolated project directory.
+- For full Android/Gradle compilation or native Linux CLI builds, connect an external remote container/runner backend.
+- Full Git binary execution is not bundled locally; ForgeAgent provides local before/after LCS diffs and automatic Room-backed version backups before edits and deletions.
